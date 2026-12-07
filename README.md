@@ -26,7 +26,7 @@ You need a Lightpad Block, a Mac, Python 3.9+, and [ROLI Dashboard](https://roli
 1. **Load the pad program.** Copy `littlefoot/LightpadHub.littlefoot` into `~/Documents/ROLI/LittleFoot/`, open ROLI Dashboard, and choose *LightpadHub* for your Lightpad. Then quit Dashboard; only one app can use the pad at a time.
 2. **Install the Mac side.**
    ```
-   git clone https://github.com/YOUR-NAME/lightpad-hub.git
+   git clone https://github.com/andreplaut/lightpad-hub.git
    cd lightpad-hub
    python3 -m venv .venv && source .venv/bin/activate
    pip install -e .
