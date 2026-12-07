@@ -1,0 +1,101 @@
+/*
+<metadata description="Lightpad Hub: host-driven display + touch grid over MIDI">
+</metadata>
+*/
+
+// Framebuffer: 15 x 15 pixels, 2 bytes each (the raw MIDI data bytes the host sends).
+#heapsize: 450
+
+// Host -> pad: CC on channel = row (0-14); control = (col << 3) | R3; value = (G4 << 3) | B3
+// Host -> pad: CC on channel 13, control 1 = clear display
+// Pad -> host: CC ch 15 = touch down (control = row, value = col), ch 14 = touch up, ch 13 = hello
+// Pad -> host: CC ch 13, control 2 = hardware (Mode) button pressed, value = button index
+
+void clearFrame()
+{
+    for (int i = 0; i < 450; ++i)
+        setHeapByte (i, 0);
+}
+
+void initialise()
+{
+    clearFrame();
+    sendMIDI (0xBD, 1, 0);      // tell the host we (re)started so it resends the whole frame
+}
+
+void handleMIDI (int byte0, int byte1, int byte2)
+{
+    int status = byte0 & 0xF0;
+    int channel = byte0 & 0x0F;
+
+    if (status != 0xB0)
+        return;
+
+    if (channel < 15)
+    {
+        int col = byte1 >> 3;
+
+        if (col < 15)
+        {
+            int i = (channel * 15 + col) * 2;
+            setHeapByte (i, byte1 & 7);
+            setHeapByte (i + 1, byte2);
+        }
+    }
+    else if (channel == 13 && byte1 == 1)
+    {
+        clearFrame();
+    }
+}
+
+void repaint()
+{
+    fillRect (0xff000000, 0, 0, 15, 15);
+
+    for (int y = 0; y < 15; ++y)
+    {
+        for (int x = 0; x < 15; ++x)
+        {
+            int i = (y * 15 + x) * 2;
+            int b1 = getHeapByte (i);
+            int b2 = getHeapByte (i + 1);
+
+            if (b1 != 0 || b2 != 0)
+                fillPixel (makeARGB (255, b1 * 36, (b2 >> 3) * 17, (b2 & 7) * 36), x, y);
+        }
+    }
+}
+
+// Touch x/y arrive in block units (a Lightpad is 2 x 2), so * 7.5 gives a 0-14 cell index.
+void reportTouch (int status, float x, float y)
+{
+    int col = int (x * 7.5);
+    int row = int (y * 7.5);
+
+    if (col < 0) col = 0;
+    if (col > 14) col = 14;
+    if (row < 0) row = 0;
+    if (row > 14) row = 14;
+
+    sendMIDI (status, row, col);
+}
+
+void touchStart (int index, float x, float y, float z, float vz)
+{
+    reportTouch (0xBF, x, y);
+}
+
+void touchEnd (int index, float x, float y, float z, float vz)
+{
+    reportTouch (0xBE, x, y);
+}
+
+// The host uses the Mode button to switch pages.
+void handleButtonDown (int index)
+{
+    sendMIDI (0xBD, 2, index);
+}
+
+void handleButtonUp (int index)
+{
+}

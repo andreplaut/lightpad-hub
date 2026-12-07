@@ -1,0 +1,64 @@
+# Lightpad Hub config. `lightpad-hub init` copies this to ~/.config/lightpad-hub/config.toml; edit that copy.
+
+[pad]
+port_hint = "lightpad"       # substring of the MIDI port name; run `python -m lightpad_hub ports` to check
+
+[calls]
+quit_apps = []               # extra apps to quit when you hold the red button, e.g. ["Microsoft Teams"]
+
+[media]
+# Which players feed the Now Playing page, in priority order (a playing one always wins).
+# Remove "music" to ignore Apple Music entirely.
+players = ["cider", "spotify", "music"]
+# Cider needs its API on: Cider > Settings > Connectivity. If you set an API token there, paste it here.
+# cider_token = ""
+# cider_port = 10767
+
+[meetings]
+enabled = true
+lead_minutes = 10            # countdown appears this many minutes before a meeting
+calendars = []               # limit to these calendar names, e.g. ["Work"]; empty = all calendars
+
+# Up to 9 launcher tiles (3 x 3 grid of 5 x 5 LED tiles), left-to-right, top-to-bottom. Each needs exactly one of:
+#   app = "Name"        opens the app (and its real icon is drawn on the tile)
+#   url = "https://..." opens a URL (or mailto:, etc.)
+#   shortcut = "Name"   runs a macOS Shortcuts shortcut (the easiest way to do anything custom)
+#   cmd = "..."         runs a shell command
+# `color = [r, g, b]` sets the tile colour when there's no app icon.
+[[apps]]
+name = "Zoom"
+app = "zoom.us"
+
+[[apps]]
+name = "Slack"
+app = "Slack"
+
+[[apps]]
+name = "Mail"
+app = "Mail"
+
+[[apps]]
+name = "Calendar"
+app = "Calendar"
+
+[[apps]]
+name = "Notion"
+app = "Notion"
+
+[[apps]]
+name = "Terminal"
+app = "Terminal"
+
+[[apps]]
+name = "Chrome"
+app = "Google Chrome"
+
+[[apps]]
+name = "Focus"
+shortcut = "Toggle Focus"    # create a shortcut with this name in the Shortcuts app
+color = [140, 60, 255]
+
+[[apps]]
+name = "Meet"
+url = "https://meet.google.com/new"
+color = [0, 180, 120]
